@@ -11,7 +11,7 @@ namespace GymManagementDA.Entities
     {
         public int Height{ get; set; }
         public int Weight{ get; set; }
-        public BloodType BloodType{ get; set; }
+        public string BloodType{ get; set; }=null!;
         public string? Note { get; set; }
         //lastUpdate=> updateAd 
     }

@@ -7,12 +7,10 @@ using System.Threading.Tasks;
 
 namespace GymManagementDA.Repositories.Interfaces
 {
-    internal interface IMemberRepository
+    public interface IUnitOfWork
     {
-        IEnumerable<Member> GetAll();
-        Member? GetById(int id);
-        int Add(Member member);
-        int Update(Member member);
-        int Delete(Member member);
+        IGenericRepository<TEntity> GetRepository<TEntity>() where TEntity : BaseEntity,new();
+        int saveChanges();
+            
     }
 }
