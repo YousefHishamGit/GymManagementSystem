@@ -1,4 +1,8 @@
+using GymManagementBLL;
+using GymManagementBLL.Services.Classes;
+using GymManagementBLL.Services.Interfaces;
 using GymManagementDA.Data.Context;
+using GymManagementDA.Data.DataSeeding;
 using GymManagementDA.Repositories.Classes;
 using GymManagementDA.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -19,12 +23,37 @@ namespace GymManagementPL
                     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
                 });
             //builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-           builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+            builder.Services.AddAutoMapper(x=>x.AddProfile(new MappingProfile()));
+            builder.Services.AddScoped<IAnalyticService, AnalyticService>();
+
+
 
 
 
 
             var app = builder.Build();
+
+            #region Data Seeding
+            try
+            {
+                using var scope = app.Services.CreateScope();
+                var dbContext = scope.ServiceProvider.GetRequiredService<GymMagementDbContext>();
+
+                var pendingMigrations = dbContext.Database.GetPendingMigrations();
+                if (pendingMigrations?.Any() ?? false)
+                {
+                    dbContext.Database.Migrate();
+                }
+
+                GymDbContextSeeding.IsSeeded(dbContext);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error while seeding database: {ex.Message}");
+            }
+            #endregion
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

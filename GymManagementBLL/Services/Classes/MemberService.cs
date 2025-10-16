@@ -1,4 +1,5 @@
-﻿using GymManagementBLL.Services.Interfaces;
+﻿using AutoMapper;
+using GymManagementBLL.Services.Interfaces;
 using GymManagementBLL.ViewModels.MemberViewModels;
 using GymManagementDA.Entities;
 using GymManagementDA.Repositories.Interfaces;
@@ -15,11 +16,14 @@ namespace GymManagementBLL.Services.Classes
         
         
         private readonly IUnitOfWork _unitOfWork;
-        
+        private readonly IMapper _mapper;
 
-        public MemberService(IUnitOfWork unitOfWork) { 
+
+        public MemberService(IUnitOfWork unitOfWork, IMapper mapper) { 
                 
             _unitOfWork = unitOfWork;
+            _mapper = mapper;
+
 
 
         }
@@ -31,16 +35,17 @@ namespace GymManagementBLL.Services.Classes
             {
                 return [];
             }
-            var result = member.Select(x => new MemberViewModel
-            {
-                Id=x.Id,
-                Name=x.Name,
-                Photo=x.Photo,
-                Email=x.Email,
-                Phone=x.Phone,
-                Geneder=x.Gender.ToString(),
+            //var result = member.Select(x => new MemberViewModel
+            //{
+            //    Id=x.Id,
+            //    Name=x.Name,
+            //    Photo=x.Photo,
+            //    Email=x.Email,
+            //    Phone=x.Phone,
+            //    Geneder=x.Gender.ToString(),
 
-            });
+            //});
+            var result = _mapper.Map<IEnumerable<Member>, IEnumerable<MemberViewModel>>(member);
             return result;
             
         }
@@ -52,34 +57,35 @@ namespace GymManagementBLL.Services.Classes
                 {
                     return false;
                 }
-                var member = new Member()
-                {
-                    Name = createMemberViewModel.Name,
-                    Email = createMemberViewModel.Email,
-                    Phone = createMemberViewModel.Phone,
-                    Gender = createMemberViewModel.Gender,
-                    BirthDay = createMemberViewModel.DateOfBirth,
-                    Address = new Address
-                    {
-                        BuildingNumber = createMemberViewModel.BuildingNumber,
-                        Street = createMemberViewModel.Street,
-                        City = createMemberViewModel.City,
-                    },
-                    HealthRecord = new HealthRecord
-                    {
-                        Weight = createMemberViewModel.HealthRecordViewModel.Weight,
-                        Height = createMemberViewModel.HealthRecordViewModel.Height,
-                        BloodType = createMemberViewModel.HealthRecordViewModel.BloodType,
-                        Note = createMemberViewModel.HealthRecordViewModel.Notes
+                //var member = new Member()
+                //{
+                //    Name = createMemberViewModel.Name,
+                //    Email = createMemberViewModel.Email,
+                //    Phone = createMemberViewModel.Phone,
+                //    Gender = createMemberViewModel.Gender,
+                //    BirthDay = createMemberViewModel.DateOfBirth,
+                //    Address = new Address
+                //    {
+                //        BuildingNumber = createMemberViewModel.BuildingNumber,
+                //        Street = createMemberViewModel.Street,
+                //        City = createMemberViewModel.City,
+                //    },
+                //    HealthRecord = new HealthRecord
+                //    {
+                //        Weight = createMemberViewModel.HealthRecordViewModel.Weight,
+                //        Height = createMemberViewModel.HealthRecordViewModel.Height,
+                //        BloodType = createMemberViewModel.HealthRecordViewModel.BloodType,
+                //        Note = createMemberViewModel.HealthRecordViewModel.Notes
 
-                    }
-
-
+                //    }
 
 
 
-                };
-                 _unitOfWork.GetRepository<Member>().Add(member);
+
+
+                //};
+                var member = _mapper.Map<Member>(createMemberViewModel);
+                _unitOfWork.GetRepository<Member>().Add(member);
                 return _unitOfWork.saveChanges() > 0;
             }
             catch (Exception)

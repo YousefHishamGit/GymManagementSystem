@@ -13,7 +13,7 @@ namespace GymManagementDA.Data.Configuaration
     {
         void IEntityTypeConfiguration<HealthRecord>.Configure(EntityTypeBuilder<HealthRecord> builder)
         {
-            builder.ToTable("Member").HasKey(x=> x.Id);
+            builder.ToTable("Members").HasKey(x=> x.Id);
             builder.Ignore(x => x.CreatedAt);
             builder.HasOne<Member>().WithOne(x => x.HealthRecord)
                         .HasForeignKey<HealthRecord>(x => x.Id);

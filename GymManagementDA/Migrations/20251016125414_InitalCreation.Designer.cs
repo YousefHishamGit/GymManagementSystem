@@ -4,16 +4,19 @@ using GymManagementDA.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace GymManagementDA.Data.Migrations
+namespace GymManagementDA.Migrations
 {
     [DbContext(typeof(GymMagementDbContext))]
-    partial class GymMagementDbContextModelSnapshot : ModelSnapshot
+    [Migration("20251016125414_InitalCreation")]
+    partial class InitalCreation
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -43,7 +46,7 @@ namespace GymManagementDA.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Category");
+                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("GymManagementDA.Entities.HealthRecord", b =>
@@ -51,8 +54,9 @@ namespace GymManagementDA.Data.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("int");
 
-                    b.Property<int>("BloodType")
-                        .HasColumnType("int");
+                    b.Property<string>("BloodType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Height")
                         .HasColumnType("int");
@@ -69,7 +73,7 @@ namespace GymManagementDA.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Member", (string)null);
+                    b.ToTable("Members", (string)null);
                 });
 
             modelBuilder.Entity("GymManagementDA.Entities.Member", b =>
@@ -120,7 +124,7 @@ namespace GymManagementDA.Data.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Member", t =>
+                    b.ToTable("Members", t =>
                         {
                             t.HasCheckConstraint("CK_GymUserEmail", "Email Like '_%@_%._%' ");
 
@@ -152,7 +156,7 @@ namespace GymManagementDA.Data.Migrations
 
                     b.HasIndex("SessionId");
 
-                    b.ToTable("MemberSession");
+                    b.ToTable("MemberSessions");
                 });
 
             modelBuilder.Entity("GymManagementDA.Entities.MemberShip", b =>
@@ -179,7 +183,7 @@ namespace GymManagementDA.Data.Migrations
 
                     b.HasIndex("PlanId");
 
-                    b.ToTable("MemberShip");
+                    b.ToTable("MemberShips");
                 });
 
             modelBuilder.Entity("GymManagementDA.Entities.Plan", b =>
@@ -218,7 +222,7 @@ namespace GymManagementDA.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Plan", t =>
+                    b.ToTable("Plans", t =>
                         {
                             t.HasCheckConstraint("CK_PlanDuration", "DurationDays Between 1 and 365");
                         });
@@ -263,7 +267,7 @@ namespace GymManagementDA.Data.Migrations
 
                     b.HasIndex("TrainerId");
 
-                    b.ToTable("Session", t =>
+                    b.ToTable("Sessions", t =>
                         {
                             t.HasCheckConstraint("CK_SessionCapacity", "Capacity Between 1 and 25");
 
@@ -320,7 +324,7 @@ namespace GymManagementDA.Data.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Trainer", t =>
+                    b.ToTable("Trainers", t =>
                         {
                             t.HasCheckConstraint("CK_GymUserEmail", "Email Like '_%@_%._%' ")
                                 .HasName("CK_GymUserEmail1");
@@ -364,7 +368,7 @@ namespace GymManagementDA.Data.Migrations
 
                             b1.HasKey("MemberId");
 
-                            b1.ToTable("Member");
+                            b1.ToTable("Members");
 
                             b1.WithOwner()
                                 .HasForeignKey("MemberId");
@@ -456,7 +460,7 @@ namespace GymManagementDA.Data.Migrations
 
                             b1.HasKey("TrainerId");
 
-                            b1.ToTable("Trainer");
+                            b1.ToTable("Trainers");
 
                             b1.WithOwner()
                                 .HasForeignKey("TrainerId");

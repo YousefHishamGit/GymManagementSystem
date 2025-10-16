@@ -3,16 +3,16 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace GymManagementDA.Data.Migrations
+namespace GymManagementDA.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreation : Migration
+    public partial class InitalCreation : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Category",
+                name: "Categories",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -23,11 +23,11 @@ namespace GymManagementDA.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Category", x => x.Id);
+                    table.PrimaryKey("PK_Categories", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Member",
+                name: "Members",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -35,7 +35,7 @@ namespace GymManagementDA.Data.Migrations
                     Photo = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Height = table.Column<int>(type: "int", nullable: false),
                     Weight = table.Column<int>(type: "int", nullable: false),
-                    BloodType = table.Column<int>(type: "int", nullable: false),
+                    BloodType = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Note = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     joinedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -50,13 +50,13 @@ namespace GymManagementDA.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Member", x => x.Id);
+                    table.PrimaryKey("PK_Members", x => x.Id);
                     table.CheckConstraint("CK_GymUserEmail", "Email Like '_%@_%._%' ");
                     table.CheckConstraint("CK_GymUserPhone", "Phone Like '01%' and Phone Not Like '%[^0-9]%' ");
                 });
 
             migrationBuilder.CreateTable(
-                name: "Plan",
+                name: "Plans",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -71,12 +71,12 @@ namespace GymManagementDA.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Plan", x => x.Id);
+                    table.PrimaryKey("PK_Plans", x => x.Id);
                     table.CheckConstraint("CK_PlanDuration", "DurationDays Between 1 and 365");
                 });
 
             migrationBuilder.CreateTable(
-                name: "Trainer",
+                name: "Trainers",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -95,13 +95,13 @@ namespace GymManagementDA.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Trainer", x => x.Id);
+                    table.PrimaryKey("PK_Trainers", x => x.Id);
                     table.CheckConstraint("CK_GymUserEmail1", "Email Like '_%@_%._%' ");
                     table.CheckConstraint("CK_GymUserPhone1", "Phone Like '01%' and Phone Not Like '%[^0-9]%' ");
                 });
 
             migrationBuilder.CreateTable(
-                name: "MemberShip",
+                name: "MemberShips",
                 columns: table => new
                 {
                     MemberId = table.Column<int>(type: "int", nullable: false),
@@ -112,23 +112,23 @@ namespace GymManagementDA.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_MemberShip", x => new { x.MemberId, x.PlanId });
+                    table.PrimaryKey("PK_MemberShips", x => new { x.MemberId, x.PlanId });
                     table.ForeignKey(
-                        name: "FK_MemberShip_Member_MemberId",
+                        name: "FK_MemberShips_Members_MemberId",
                         column: x => x.MemberId,
-                        principalTable: "Member",
+                        principalTable: "Members",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_MemberShip_Plan_PlanId",
+                        name: "FK_MemberShips_Plans_PlanId",
                         column: x => x.PlanId,
-                        principalTable: "Plan",
+                        principalTable: "Plans",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Session",
+                name: "Sessions",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -144,25 +144,25 @@ namespace GymManagementDA.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Session", x => x.Id);
+                    table.PrimaryKey("PK_Sessions", x => x.Id);
                     table.CheckConstraint("CK_SessionCapacity", "Capacity Between 1 and 25");
                     table.CheckConstraint("CK_SessionEndDate", "EndDate > StartDate");
                     table.ForeignKey(
-                        name: "FK_Session_Category_CategoryId",
+                        name: "FK_Sessions_Categories_CategoryId",
                         column: x => x.CategoryId,
-                        principalTable: "Category",
+                        principalTable: "Categories",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Session_Trainer_TrainerId",
+                        name: "FK_Sessions_Trainers_TrainerId",
                         column: x => x.TrainerId,
-                        principalTable: "Trainer",
+                        principalTable: "Trainers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "MemberSession",
+                name: "MemberSessions",
                 columns: table => new
                 {
                     MemberId = table.Column<int>(type: "int", nullable: false),
@@ -173,62 +173,62 @@ namespace GymManagementDA.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_MemberSession", x => new { x.MemberId, x.SessionId });
+                    table.PrimaryKey("PK_MemberSessions", x => new { x.MemberId, x.SessionId });
                     table.ForeignKey(
-                        name: "FK_MemberSession_Member_MemberId",
+                        name: "FK_MemberSessions_Members_MemberId",
                         column: x => x.MemberId,
-                        principalTable: "Member",
+                        principalTable: "Members",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_MemberSession_Session_SessionId",
+                        name: "FK_MemberSessions_Sessions_SessionId",
                         column: x => x.SessionId,
-                        principalTable: "Session",
+                        principalTable: "Sessions",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Member_Email",
-                table: "Member",
+                name: "IX_Members_Email",
+                table: "Members",
                 column: "Email",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Member_Phone",
-                table: "Member",
+                name: "IX_Members_Phone",
+                table: "Members",
                 column: "Phone",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_MemberSession_SessionId",
-                table: "MemberSession",
+                name: "IX_MemberSessions_SessionId",
+                table: "MemberSessions",
                 column: "SessionId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MemberShip_PlanId",
-                table: "MemberShip",
+                name: "IX_MemberShips_PlanId",
+                table: "MemberShips",
                 column: "PlanId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Session_CategoryId",
-                table: "Session",
+                name: "IX_Sessions_CategoryId",
+                table: "Sessions",
                 column: "CategoryId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Session_TrainerId",
-                table: "Session",
+                name: "IX_Sessions_TrainerId",
+                table: "Sessions",
                 column: "TrainerId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Trainer_Email",
-                table: "Trainer",
+                name: "IX_Trainers_Email",
+                table: "Trainers",
                 column: "Email",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Trainer_Phone",
-                table: "Trainer",
+                name: "IX_Trainers_Phone",
+                table: "Trainers",
                 column: "Phone",
                 unique: true);
         }
@@ -237,25 +237,25 @@ namespace GymManagementDA.Data.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "MemberSession");
+                name: "MemberSessions");
 
             migrationBuilder.DropTable(
-                name: "MemberShip");
+                name: "MemberShips");
 
             migrationBuilder.DropTable(
-                name: "Session");
+                name: "Sessions");
 
             migrationBuilder.DropTable(
-                name: "Member");
+                name: "Members");
 
             migrationBuilder.DropTable(
-                name: "Plan");
+                name: "Plans");
 
             migrationBuilder.DropTable(
-                name: "Category");
+                name: "Categories");
 
             migrationBuilder.DropTable(
-                name: "Trainer");
+                name: "Trainers");
         }
     }
 }
