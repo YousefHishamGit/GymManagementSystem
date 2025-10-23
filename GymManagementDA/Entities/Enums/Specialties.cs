@@ -8,8 +8,8 @@ namespace GymManagementDA.Entities.Enums
 {
     public enum Specialties
     {
-        NoInput=0,
-        GeneralFitness,
+        
+        GeneralFitness=1,
         Yoga,
         Boxing,
         Crossfit

@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace GymManagementBLL.Services.Classes
 {
-    internal class MemberService : IMemberService
+    public class MemberService : IMemberService
     {
         
         
@@ -53,37 +53,13 @@ namespace GymManagementBLL.Services.Classes
         {
             try
             {
-                if (EmailExists(createMemberViewModel.Email) || PhoneExists(createMemberViewModel.Phone))
+                bool EmailExist =_unitOfWork.GetRepository<Member>().GetAll(m => m.Email.ToLower() == createMemberViewModel.Email.ToLower()).Any();
+                bool phoneExist = _unitOfWork.GetRepository<Member>().GetAll(m => m.Phone.ToLower() == createMemberViewModel.Phone.ToLower()).Any();
+                if (EmailExist || phoneExist)
                 {
                     return false;
                 }
-                //var member = new Member()
-                //{
-                //    Name = createMemberViewModel.Name,
-                //    Email = createMemberViewModel.Email,
-                //    Phone = createMemberViewModel.Phone,
-                //    Gender = createMemberViewModel.Gender,
-                //    BirthDay = createMemberViewModel.DateOfBirth,
-                //    Address = new Address
-                //    {
-                //        BuildingNumber = createMemberViewModel.BuildingNumber,
-                //        Street = createMemberViewModel.Street,
-                //        City = createMemberViewModel.City,
-                //    },
-                //    HealthRecord = new HealthRecord
-                //    {
-                //        Weight = createMemberViewModel.HealthRecordViewModel.Weight,
-                //        Height = createMemberViewModel.HealthRecordViewModel.Height,
-                //        BloodType = createMemberViewModel.HealthRecordViewModel.BloodType,
-                //        Note = createMemberViewModel.HealthRecordViewModel.Notes
-
-                //    }
-
-
-
-
-
-                //};
+                
                 var member = _mapper.Map<Member>(createMemberViewModel);
                 _unitOfWork.GetRepository<Member>().Add(member);
                 return _unitOfWork.saveChanges() > 0;
@@ -119,7 +95,7 @@ namespace GymManagementBLL.Services.Classes
             if (membership is not null)
             {
                 result.MembershipEndDate = membership.EndDate.ToShortDateString();
-                result.MembershipStartDate = membership.CreatedAt.ToShortDateString();
+                result.MembershipStartDate = membership.CreatedAt?.ToShortDateString();
                 var plan = _unitOfWork.GetRepository<Plan>().GetById(membership.PlanId);
                 result.PlanName = plan?.Name;
             }
@@ -161,7 +137,7 @@ namespace GymManagementBLL.Services.Classes
         {
             try
             {
-                if (EmailExists(updatedMember.Email) || PhoneExists(updatedMember.Phone)) return false;
+                if (EmailExists(updatedMember.Email,memberId) || PhoneExists(updatedMember.Phone,memberId)) return false;
 
                 var member = _unitOfWork.GetRepository<Member>().GetById(memberId);
                 if (member is null) return false;
@@ -193,8 +169,21 @@ namespace GymManagementBLL.Services.Classes
             try {
                 var member = _unitOfWork.GetRepository<Member>().GetById(memberId);
                 if (member is null) return false;
-                var isActive = _unitOfWork.GetRepository<MemberSession>().GetAll(x=>x.MemberId==memberId && x.Session.StartDate > DateTime.Now  ).Any();
+
+
+
+
+
+
+                var SessionsId = _unitOfWork.GetRepository<MemberSession>().GetAll(x=>x.MemberId==memberId).Select(s=>s.SessionId);
+                var isActive = _unitOfWork.GetRepository<Session>().GetAll(s=>SessionsId.Contains(s.Id)&& s.StartDate>DateTime.Now).Any();
                 if (isActive) return false;
+
+
+
+
+
+
                 
                 var memberShip = _unitOfWork.GetRepository<MemberShip>().GetAll(x => x.MemberId == memberId);
                 if(memberShip.Any())
@@ -219,14 +208,14 @@ namespace GymManagementBLL.Services.Classes
         }
 
 
-        private bool EmailExists(string email)
+        private bool EmailExists(string email , int id)
         {
-            return _unitOfWork.GetRepository<Member>().GetAll(m => m.Email.ToLower() == email.ToLower()).Any();
+            return _unitOfWork.GetRepository<Member>().GetAll(m => m.Id!=id && m.Email.ToLower() == email.ToLower() ).Any();
 
         }
-        private bool PhoneExists(string phone)
+        private bool PhoneExists(string phone,int id)
         {
-            return _unitOfWork.GetRepository<Member>().GetAll(m => m.Phone.ToLower() == phone.ToLower()).Any();
+            return _unitOfWork.GetRepository<Member>().GetAll(m =>m.Id!=id && m.Phone.ToLower() == phone.ToLower()).Any();
 
         }
     }

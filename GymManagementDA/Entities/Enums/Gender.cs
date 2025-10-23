@@ -8,8 +8,8 @@ namespace GymManagementDA.Entities.Enums
 {
     public enum Gender
     {
-        NoInput = 0,
-        Male,
+       
+        Male=1,
         Female
     }
 }
