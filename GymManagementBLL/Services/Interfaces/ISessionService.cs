@@ -15,5 +15,7 @@ namespace GymManagementBLL.Services.Interfaces
         UpdatedSessionViwMode? GetSessionForUpdate(int sessionId);
         bool UpdateSession(int sessionId, UpdatedSessionViwMode updatedSessionViwMode);
         bool DeleteSession(int sessionId);
+        IEnumerable<TrainerSelectViewModel> GetTrainersForDropDown();
+        IEnumerable<CategorySelectViewModel> GetCategoriesForDropDown();
     }
 }

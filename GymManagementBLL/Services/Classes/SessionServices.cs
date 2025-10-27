@@ -116,9 +116,10 @@ namespace GymManagementBLL.Services.Classes
         {
             try
             {
-                var session = _unitOfWork.GetRepository<Session>().GetById(sessionId);
+                var repo = _unitOfWork.GetRepository<Session>();
+                var session = repo.GetById(sessionId);
                 if (!IsSessionAvailableForRemoving(session!)) return false;
-                _unitOfWork.GetRepository<Session>().Delete(session!);
+                repo.Delete(session!);
                 return _unitOfWork.saveChanges() > 0;
             }
             catch (Exception ex)
@@ -130,16 +131,31 @@ namespace GymManagementBLL.Services.Classes
 
         }
 
+        public IEnumerable<TrainerSelectViewModel> GetTrainersForDropDown()
+        {
+            var data= _unitOfWork.GetRepository<Trainer>().GetAll()?? new List<Trainer>();
+            return _mapper.Map<IEnumerable<TrainerSelectViewModel>>(data);
+           
+        }
+
+        public IEnumerable<CategorySelectViewModel> GetCategoriesForDropDown()
+        {
+            var data = _unitOfWork.GetRepository<Category>().GetAll() ?? new List<Category>();
+            
+            return _mapper.Map<IEnumerable<CategorySelectViewModel>>(data);
+            
+        }
+
 
         #region Helper Methods
         private bool IsSessionAvailableForRemoving(Session session)
         {
             if (session is null) return false;
             //if upcoming 
-            if (session.StartDate > DateTime.Now && session.EndDate>DateTime.Now) return false; 
+            if (session.StartDate > DateTime.Now && session.EndDate>session.StartDate) return false; 
 
             // if ongoing
-            if (session.StartDate <= DateTime.Now) return false;
+            if (session.StartDate > DateTime.Now) return false;
 
             //hav active bookings
             if (_unitOfWork.SessionReository.GetCountOfBookedSolt(session.Id) > 0) return false;
@@ -162,7 +178,7 @@ namespace GymManagementBLL.Services.Classes
         }
         private bool IsValidSessionDates(DateTime startDate, DateTime endDate)
         {
-            return startDate < endDate;
+            return startDate < endDate && startDate > DateTime.Now;
         }
         private bool IsTrainerExists(int trainerId)
         {
@@ -176,6 +192,8 @@ namespace GymManagementBLL.Services.Classes
         }
 
        
+
+
 
 
         #endregion

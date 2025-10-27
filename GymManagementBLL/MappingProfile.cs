@@ -33,9 +33,11 @@ namespace GymManagementBLL
             CreateMap<UpdatedSessionViwMode, Session>().ReverseMap();
 
 
-        //    CreateMap<Trainer, TrainerViewModel>();
-        //    CreateMap<Category, cat>()
-        //        .ForMember(dist => dist.Name, opt => opt.MapFrom(src => src.CategoryName));
+            CreateMap<Trainer, TrainerSelectViewModel>();
+            CreateMap<Category, CategorySelectViewModel>();
+
+
+          
         }
 
         private void MapTrainer()
