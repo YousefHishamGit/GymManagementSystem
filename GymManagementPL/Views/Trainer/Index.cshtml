@@ -1,5 +1,9 @@
 ﻿
 @model IEnumerable<TrainerViewModel>
+@{
+    ViewData["Title"] = "Trainers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
 
 @if(TempData["SuccessMessage"] != null)
 {

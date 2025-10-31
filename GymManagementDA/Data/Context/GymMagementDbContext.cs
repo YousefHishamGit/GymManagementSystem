@@ -1,4 +1,6 @@
 ﻿using GymManagementDA.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -9,10 +11,11 @@ using System.Threading.Tasks;
 
 namespace GymManagementDA.Data.Context
 {
-    public class GymMagementDbContext :DbContext
+    public class GymMagementDbContext :IdentityDbContext<ApplicationUser>
 
     {
         //dbset
+        
         public DbSet<Member> Members { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<HealthRecord> HealthRecords { get; set; }
@@ -32,7 +35,13 @@ namespace GymManagementDA.Data.Context
         //}
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+            modelBuilder.Entity<ApplicationUser>(Ap =>
+            {
+                Ap.Property(a => a.FisrtName).HasColumnType("varchar").HasMaxLength(50).IsRequired();
+                Ap.Property(a => a.LastName).HasColumnType("varchar").HasMaxLength(50).IsRequired();
+            });
         }
     }
 }

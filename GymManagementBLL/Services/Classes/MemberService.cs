@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagementBLL.Services.Attachment;
 using GymManagementBLL.Services.Interfaces;
 using GymManagementBLL.ViewModels.MemberViewModels;
 using GymManagementDA.Entities;
@@ -17,15 +18,13 @@ namespace GymManagementBLL.Services.Classes
         
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IAttachementService attachementService;
 
-
-        public MemberService(IUnitOfWork unitOfWork, IMapper mapper) { 
+        public MemberService(IUnitOfWork unitOfWork, IMapper mapper,IAttachementService attachementService) { 
                 
             _unitOfWork = unitOfWork;
             _mapper = mapper;
-
-
-
+            this.attachementService = attachementService;
         }
 
         public IEnumerable<MemberViewModel> GetAllMembers()
@@ -59,10 +58,21 @@ namespace GymManagementBLL.Services.Classes
                 {
                     return false;
                 }
-                
+                var photoPath = attachementService.Upload(createMemberViewModel.PhotoFile,"member");
+
+                if (string.IsNullOrEmpty(photoPath))
+                    return false;
                 var member = _mapper.Map<Member>(createMemberViewModel);
+                member.Photo = photoPath;
                 _unitOfWork.GetRepository<Member>().Add(member);
-                return _unitOfWork.saveChanges() > 0;
+                var isCreated= _unitOfWork.saveChanges() > 0;
+                if (!isCreated)
+                {
+                    attachementService.delete(photoPath, "member");
+                    return false;
+                }
+                else return isCreated;
+
             }
             catch (Exception)
             {
@@ -71,10 +81,6 @@ namespace GymManagementBLL.Services.Classes
 
             
         }
-
-
-
-      
 
         public MemberViewModel? GetMemberDetails(int id)
         {
@@ -195,7 +201,12 @@ namespace GymManagementBLL.Services.Classes
 
                 }
                 _unitOfWork.GetRepository<Member>().Delete(member);
-                return _unitOfWork.saveChanges() > 0;
+                var isDeleted= _unitOfWork.saveChanges() > 0;
+                if (isDeleted)
+                {
+                    attachementService.delete(member.Photo!, "member");
+                }
+                return isDeleted;
 
             }
             catch

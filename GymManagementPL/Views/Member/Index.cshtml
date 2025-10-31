@@ -1,5 +1,9 @@
 ﻿@using GymManagementBLL.ViewModels.MemberViewModels
 @model IEnumerable<MemberViewModel>
+@{
+    ViewData["Title"] = "Members";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
 
 
 
@@ -58,7 +62,7 @@
                                 else
                                 {
                                     <span class="avatar">
-                                        <img src="~/images/@member.Photo" alt="Default Avatar" class="rounded-circle"
+                                        <img src="~/images/member/@member.Photo" alt="Default Avatar" class="rounded-circle"
                                              style="width: 40px; height: 40px;" />
                                     </span>
                                 }
